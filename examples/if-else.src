@@ -1,0 +1,7 @@
+temperature = 25;
+
+if temperature > 35 {
+    too_hot = 1;
+} else {
+    too_hot = 0;
+}

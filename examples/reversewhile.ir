@@ -1,0 +1,8 @@
+  sum = 0
+  i = 0
+L0:
+  if i >= n GOTO L1
+  sum = sum + i
+  i = i + 1
+  GOTO L0
+L1:

@@ -1,0 +1,7 @@
+  if x <= y GOTO L1
+  a = x
+  GOTO L0
+L1:
+  a = y
+L0:
+  a = 2 * a

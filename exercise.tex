@@ -1,0 +1,318 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------
+% Packages
+% ---------------------------
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{inconsolata}
+\usepackage{exercise}
+
+
+\newcommand{\projecttitle}{\textbf{A Visualiser for Compiling Sigma16 Assembly}}
+\newcommand{\toolname}{\textbf{Sigma16 Studio}}
+\newcommand{\irname}{\textbf{IR}}
+\newcommand{\asmname}{\textbf{Sigma16 Assembly}}
+\newcommand{\releasedate}{}
+\newcommand{\duration}{\textbf{[e.g., 30--45 minutes]}}
+
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Compiler Pipeline Exercise Sheet},
+}
+
+% ---------------------------
+% Style
+% ---------------------------
+\definecolor{accent}{HTML}{0B3D91}
+\definecolor{codebg}{HTML}{F7F7F9}
+\definecolor{coderule}{HTML}{D0D0D6}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\toolname\ --- Exercise Sheet}
+% \rhead{\releasedate}
+% \cfoot{Page \thepage\ of \pageref{LastPage}}
+
+
+\tcbset{
+  colback=white,
+  colframe=accent!70!black,
+  arc=1.5mm,
+  boxrule=0.5pt,
+  left=2mm,right=2mm,top=1.5mm,bottom=1.5mm,
+}
+
+\newtcolorbox{infobox}[1]{
+  title={#1},
+  colback=white,
+  colframe=accent!70!black,
+}
+
+\newtcolorbox{answerbox}[1]{
+  title={#1},
+  colback=white,
+  colframe=black!35
+}
+
+% ---------------------------
+% Listings configuration
+% ---------------------------
+\lstdefinestyle{code}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{coderule},
+  framerule=0.3pt,
+  framesep=6pt,
+  tabsize=2,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  numberstyle=\tiny\color{black!55},
+  numbersep=8pt,
+  captionpos=b,
+  commentstyle=\color{black!55}\itshape,
+}
+
+\lstdefinelanguage{HighLevel}{
+  morekeywords={fn,if,else,return,true,false,array,and,or},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+
+\lstdefinelanguage{EduIR}{
+  morekeywords={FUNC,END,temp,RETURN,CALL,GOTO,if},
+  sensitive=true,
+  morecomment=[l]{;},
+  morestring=[b]"
+}
+
+\lstdefinelanguage{EduASM}{
+  morekeywords={lea,load,store,add,sub,mul,div,cmp,jal,jump,jumple,trap,data},
+  sensitive=false,
+  morecomment=[l]{;},
+  morestring=[b]"
+}
+
+% Inline placeholder code blocks
+\newcommand{\codeblockHL}[1]{%
+  \lstset{style=code,language=HighLevel}
+  \begin{lstlisting}[caption={#1}]
+% [Insert high-level code here]
+  \end{lstlisting}
+}
+
+\newcommand{\codeblockIR}[1]{%
+  \lstset{style=code,language=EduIR}
+  \begin{lstlisting}[caption={#1}]
+% [Insert educational IR here]
+  \end{lstlisting}
+}
+
+\newcommand{\codeblockASM}[1]{%
+  \lstset{style=code,language=EduASM}
+  \begin{lstlisting}[caption={#1}]
+% [Insert assembly here]
+  \end{lstlisting}
+}
+
+\newcommand{\includecodeHL}[2]{%
+  \lstset{style=code,language=HighLevel}
+  \lstinputlisting[caption={#1}]{#2}
+}
+\newcommand{\includecodeIR}[2]{%
+  \lstset{style=code,language=EduIR}
+  \lstinputlisting[caption={#1}]{#2}
+}
+\newcommand{\includecodeASM}[2]{%
+  \lstset{style=code,language=EduASM}
+  \lstinputlisting[caption={#1}]{#2}
+}
+
+\begin{document}
+
+% ---------------------------
+% Dissertation Information Header
+% ---------------------------
+\begin{infobox}{Participant Information}
+  \textbf{Purpose}: This exercise is part of a research study for my MSci dissertation on how visual tools can help students better understand the link between high-level programming constructs and low-level assembly code.
+
+  \textbf{Anonymity}: Your participation is completely anonymous. No personal identifying information will be collected or recorded. All responses will be used solely for research purposes.
+
+  \textbf{Voluntary Participation}: Your participation is entirely voluntary. You may opt out at any time.
+  Your answers will not affect your academic standing. You are free to skip any questions you do not wish to answer.
+
+  \textbf{Data Use}: The data collected will be used only for academic research and may be presented in the dissertation or related publications. Your individual responses will not be disclosed.
+
+  \textbf{Questions}: If you have concerns about this research study, please contact
+  \begin{center}
+    \textbf{Danial Tariq} \\
+    \href{mailto:2460201t@student.gla.ac.uk}{2460201t@student.gla.ac.uk}
+  \end{center}
+\end{infobox}
+
+\vspace{12pt}
+
+\begin{center}
+  {\Large \textbf{\projecttitle}}
+\end{center}
+
+\begin{infobox}{What this is}
+  This exercise uses \textbf{Sigma16 Studio}, a tool for generating \textbf{Sigma16} assembly from a simple \textbf{high-level source language} via a low-level Intermediate Representation (IR).
+\end{infobox}
+
+\begin{infobox}{Download}
+  Sigma16 Studio can be downloaded from:
+  \begin{center}
+    \url{https://github.com/danial09/sigma16-studio/releases/tag/app-v1.2.0}
+  \end{center}
+
+  Download the appropriate version for your operating system (Windows, macOS, or Linux).
+\end{infobox}
+
+\begin{infobox}{Quick start}
+  \begin{enumerate}
+    \item Open Sigma16 Studio.
+    \item Paste or type a program into the \textbf{Source} panel.
+    \item Click \textbf{Compile}.
+    \item Hover over a line/fragment in any panel to see the mapped code in the other panels.
+  \end{enumerate}
+\end{infobox}
+
+\begin{answerbox}{Participant details (optional, will not be recorded)}
+  GUID: \hspace{0.35\linewidth} \\
+  Date: \hspace{0.35\linewidth} \releasedate
+\end{answerbox}
+
+\newpage
+
+
+\begin{Exercise}[title={Explore mappings}]
+  \textbf{Goal:} get comfortable with the interface and the idea of mapping across representations.
+
+  \Question{Compile a small program}
+  Paste the example below into the Source panel and press \textbf{Compile}.
+
+  \includecodeHL{Basic If Statement}{examples/if.src}
+
+  \Question{Hover and observe}
+  Hover over each of the following in the \textbf{Source} panel and observe what highlights in the IR and Assembly panels.
+  Pay close attention to how the \textit{if} statement was translated.
+  How does the condition in the source relate to the IR?
+
+  \textbf{What did you notice?}
+
+  \Question{Reference outputs}
+  If you want a fixed reference to compare against, here are example IR and assembly outputs for the same source:
+
+  \includecodeIR{IR of above example}{examples/if.ir}
+  \includecodeASM{Sigma16 assembly of above example}{examples/if.s}
+
+  \Question{Try more examples}
+  Here are some if examples to play with.
+  First try to write what you think the IR would look like, then paste into Sigma16 Studio and compare:
+  \includecodeHL{If with else}{examples/if-else.src}
+  \includecodeHL{Nested if}{examples/if-nested.src}
+
+  \Question{Did you notice any patterns in how if statements are translated?}
+  If you were given a snippet that looked like an \texttt{if-else} block:
+  \begin{lstlisting}[style=code,language=HighLevel,caption={Structure of an if-else block}]
+if (condition) {
+    // then branch
+  } else {
+    // else branch
+}
+  \end{lstlisting}
+
+  Then the IR would have a structure like:
+  \begin{lstlisting}[style=code,language=EduIR,caption={Structure of an if-else block in IR},label={lst:if-else-ir}]
+  if NOT condition GOTO else_label
+  // then branch
+  GOTO end_label
+else_label:
+  // else branch
+end_label:
+  \end{lstlisting}
+
+  Observe how the control flow has been flattened into a sequence of instructions.
+  You execute the instructions in order, but the \texttt{goto} statements allow you to jump around to create the effect of branching.
+  % \end{Exercise}
+
+  \Question{How does the IR structure relate to the assembly structure?}
+  Compare the assembly output to the IR.
+  Is it easier to understand how the assembly is generated from the source by
+  first creating an intermediate version? Or could you have gone directly from source to assembly?
+\end{Exercise}
+
+\begin{Exercise}[title={More Control Flow Structures}]
+  \textbf{Goal:} explore how other control flow structures (\textit{for} and \textit{while}) are represented in IR and assembly.
+
+  \Question{Write IR for a for and while loop}
+  Write IR snippets (like Listing~\ref{lst:if-else-ir}) that you think could represent for and while loops.
+
+  \begin{lstlisting}[style=code,language=HighLevel,caption={Structure of a for and while loop in high-level source}]
+// For loop
+for i from 1 to 10 {
+    // loop body
+}
+
+// While loop
+while (condition) {
+    // loop body
+}
+  \end{lstlisting}
+
+  \Question{Write IR for a for and while loop}
+  Write the IR for the following source code snippets, then paste into Sigma16 Studio and compare:
+  \includecodeHL{For loop example}{examples/forloop.src}
+  \includecodeHL{While loop example}{examples/whileloop.src}
+
+  \Question{Can you identify patterns in how for and while loops are translated?}
+  Compare the IR of the for and while loop examples.
+  Do you see any similarities in how they are structured?
+
+  \Question{Did breaking down the source into IR make it easier to understand how the assembly is generated?}
+
+\end{Exercise}
+
+\begin{Exercise}[title={Reverse engineer IR into source}]
+  \textbf{Goal:} practice reading IR and predicting what source code could have produced it.
+
+  \Question{Task}
+  \begin{enumerate}
+    \item Read the IR snippet below.
+    \item Write high-level source code that you think could generate (approximately) this IR.
+    \item Paste your source into Sigma16 Studio and compile.
+    \item Compare your generated IR against the given IR. How close is it? What differences do you see?
+  \end{enumerate}
+
+  \includecodeIR{Write the source code for this IR}{examples/reverseif.ir}
+
+  \includecodeIR{Write the source code for this IR}{examples/reversewhile.ir}
+\end{Exercise}
+
+\begin{Exercise}[title={Your Feedback}]
+  \Question{How did you find the experience of using Sigma16 Studio?}
+  \Question{Did it help you understand how high-level constructs are translated into assembly?}
+  \Question{Was the mapping feature useful for understanding the connections between source, IR, and assembly?}
+  \Question{Did you find any particular features of the tool especially helpful or confusing?}
+  \Question{Do you have any suggestions for improving the tool?}
+\end{Exercise}
+
+\end{document}

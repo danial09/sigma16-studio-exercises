@@ -1,0 +1,13 @@
+FUNC fact(n)
+  if n <= 1 GOTO L1
+  temp __t0 = n - 1
+  temp __t1 = CALL fact(__t0)
+  temp __t2 = n * __t1
+  RETURN __t2
+  GOTO L0
+L1:
+  RETURN 1
+L0:
+END fact
+  x = 5
+  result = CALL fact(x)

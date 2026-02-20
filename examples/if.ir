@@ -1,0 +1,5 @@
+  age = 18
+  status = 0
+  if age < 18 GOTO L0
+  status = 1
+L0:

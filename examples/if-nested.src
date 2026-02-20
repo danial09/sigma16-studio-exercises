@@ -1,0 +1,15 @@
+score = 85;
+
+if score >= 90 {
+    grade = 4;  // A
+} else {
+    if score >= 80 {
+        grade = 3;  // B
+    } else {
+        if score >= 70 {
+            grade = 2;  // C
+        } else {
+            grade = 1;  // D
+        }
+    }
+}

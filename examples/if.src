@@ -1,0 +1,7 @@
+// Basic if statement
+age = 18;
+status = 0; // Child 
+
+if age >= 18 {
+    status = 1;  // Adult
+}
